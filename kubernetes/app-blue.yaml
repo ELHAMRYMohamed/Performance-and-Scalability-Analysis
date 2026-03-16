@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hospital-app-blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: hospital-app
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: hospital-app
+        version: blue
+    spec:
+      containers:
+        - name: hospital-app
+          image: younesbtlt/hospital-app:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_HOST
+              value: mysql
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              value: hospital_db
+            - name: DB_USER
+              value: hospitaluser
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hospital-secrets
+                  key: MYSQL_PASSWORD

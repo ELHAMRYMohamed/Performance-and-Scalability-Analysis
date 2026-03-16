@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb
+data:
+  init.sql: |
+    CREATE DATABASE IF NOT EXISTS hospital_db;
+    USE hospital_db;
+
+    DROP TABLE IF EXISTS appointment;
+    DROP TABLE IF EXISTS doctor;
+    DROP TABLE IF EXISTS specialist;
+    DROP TABLE IF EXISTS user_dtls;
+
+    CREATE TABLE user_dtls (
+        id INT NOT NULL AUTO_INCREMENT,
+        full_name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) NOT NULL UNIQUE,
+        password VARCHAR(100) NOT NULL,
+        PRIMARY KEY (id)
+    );
+
+    CREATE TABLE specialist (
+        id INT NOT NULL AUTO_INCREMENT,
+        spec_name VARCHAR(100) NOT NULL UNIQUE,
+        PRIMARY KEY (id)
+    );
+
+    CREATE TABLE doctor (
+        id INT NOT NULL AUTO_INCREMENT,
+        full_name VARCHAR(100) NOT NULL,
+        dob VARCHAR(50) NOT NULL,
+        qualification VARCHAR(100) NOT NULL,
+        specialist VARCHAR(100) NOT NULL,
+        email VARCHAR(100) NOT NULL UNIQUE,
+        mobno VARCHAR(20) NOT NULL,
+        password VARCHAR(100) NOT NULL,
+        PRIMARY KEY (id)
+    );
+
+    CREATE TABLE appointment (
+        id INT NOT NULL AUTO_INCREMENT,
+        user_id INT NOT NULL,
+        fullname VARCHAR(100) NOT NULL,
+        gender VARCHAR(10) NOT NULL,
+        age VARCHAR(10) NOT NULL,
+        appoint_date VARCHAR(50) NOT NULL,
+        email VARCHAR(100) NOT NULL,
+        phno VARCHAR(20) NOT NULL,
+        diseases VARCHAR(255) NOT NULL,
+        doctor_id INT NOT NULL,
+        address VARCHAR(255) NOT NULL,
+        status VARCHAR(50) DEFAULT 'Pending',
+        PRIMARY KEY (id),
+        CONSTRAINT fk_appointment_user
+            FOREIGN KEY (user_id) REFERENCES user_dtls(id)
+            ON DELETE CASCADE
+            ON UPDATE CASCADE,
+        CONSTRAINT fk_appointment_doctor
+            FOREIGN KEY (doctor_id) REFERENCES doctor(id)
+            ON DELETE CASCADE
+            ON UPDATE CASCADE
+    );
+
+    INSERT INTO specialist (spec_name) VALUES
+    ('Cardiologist'),
+    ('Dermatologist'),
+    ('Neurologist'),
+    ('Orthopedic'),
+    ('Dentist'),
+    ('Pediatrician'),
+    ('General Physician');
+    
+    INSERT INTO user_dtls (full_name, email, password) VALUES
+    ('test user',    'test@test.com',   'test'),
+    ('Bob Dupont',      'bob@email.com',     'bob123'),
+    ('Sara Benali',     'sara@email.com',    'sara123'),
+    ('Youssef Amrani',  'youssef@email.com', 'youssef123'),
+    ('Fatima Zahra',    'fatima@email.com',  'fatima123');
+
+     
+    INSERT INTO doctor (full_name, dob, qualification, specialist, email, mobno, password) VALUES
+    ('Dr. Ahmed Karimi',   '1975-03-12', 'MD Cardiology',    'Cardiologist',      'ahmed@hospital.com',   '0612345678', 'doc123'),
+    ('Dr. Leila Rami',     '1980-07-25', 'MD Dermatology',   'Dermatologist',     'leila@hospital.com',   '0623456789', 'doc123'),
+    ('Dr. Omar Fassi',     '1978-11-05', 'MD Neurology',     'Neurologist',       'omar@hospital.com',    '0634567890', 'doc123'),
+    ('Dr. Nadia Tazi',     '1985-02-18', 'MD Orthopedics',   'Orthopedic',        'nadia@hospital.com',   '0645678901', 'doc123'),
+    ('Dr. Karim Idrissi',  '1982-09-30', 'DDS Dentistry',    'Dentist',           'karim@hospital.com',   '0656789012', 'doc123'),
+    ('Dr. Samira Alaoui',  '1990-04-14', 'MD Pediatrics',    'Pediatrician',      'samira@hospital.com',  '0667890123', 'doc123'),
+    ('Dr. Hassan Berrada', '1973-06-22', 'MD General',       'General Physician', 'hassan@hospital.com',  '0678901234', 'doc123');
+
+
+    INSERT INTO appointment (user_id, fullname, gender, age, appoint_date, email, phno, diseases, doctor_id, address, status) VALUES
+    (1, 'Alice Martin',   'Female', '29', '2025-04-10', 'alice@email.com',   '0611111111', 'Chest pain',       1, '12 Rue Casablanca', 'Pending'),
+    (2, 'Bob Dupont',     'Male',   '35', '2025-04-11', 'bob@email.com',     '0622222222', 'Skin rash',        2, '5 Rue Rabat',       'Confirmed'),
+    (3, 'Sara Benali',    'Female', '42', '2025-04-12', 'sara@email.com',    '0633333333', 'Migraine',         3, '8 Bd Fes',          'Pending'),
+    (4, 'Youssef Amrani', 'Male',   '50', '2025-04-13', 'youssef@email.com', '0644444444', 'Back pain',        4, '3 Rue Marrakech',   'Completed'),
+    (5, 'Fatima Zahra',   'Female', '31', '2025-04-14', 'fatima@email.com',  '0655555555', 'Tooth pain',       5, '7 Av Tanger',       'Pending'),
+    (1, 'Alice Martin',   'Female', '29', '2025-04-15', 'alice@email.com',   '0611111111', 'Child fever',      6, '12 Rue Casablanca', 'Confirmed'),
+    (2, 'Bob Dupont',     'Male',   '35', '2025-04-16', 'bob@email.com',     '0622222222', 'General checkup',  7, '5 Rue Rabat',       'Pending');

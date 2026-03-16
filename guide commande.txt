@@ -1,0 +1,62 @@
+docker build -t younesbtlt/hospital-app:1.0 .
+kubectl apply -f secret.yaml
+kubectl apply -f mysql.yaml
+kubectl apply -f mysql-configmap.yaml
+kubectl apply -f phpmyAdmin.yaml
+kubectl apply -f app.yaml
+
+minikube service hospital-app
+
+
+
+pour grafana et prome:
+kubectl apply -f grafana.yaml
+kubectl apply -f prometheus-configmap.yaml
+kubectl apply -f prometheus.yaml
+kubectl apply -f prometheus-rbac.yaml
+
+pour les test :
+kubectl apply -f k6-configmap.yaml
+kubectl apply -f k6-job.yaml
+
+kubectl logs -f job/k6-auto-test #pour la verification 
+
+#AUTO  
+kubectl scale deployment hospital-app --replicas=1
+kubectl apply -f hpa.yaml
+kubectl apply -f k6-job-auto.yaml
+
+#manual
+ verifier que hpa.yaml et k6-job-auto.yaml  sont  desactive : 
+kubectl delete -f hpa.yaml
+kubectl delete -f k6-job-auto.yaml
+
+kubectl scale deployment hospital-app --replicas=3
+kubectl apply -f k6-job-manual.yaml
+kubectl logs -f job/k6-manual-test #pour la verification 
+
+
+
+
+## rolling VS bleu/green
+#rolling
+
+kubectl apply -f app-rolling.yaml
+kubectl apply -f k6-job-rolling.yaml
+kubectl logs -f job/k6-rolling-test
+
+
+#bleu/green
+kubectl delete -f app-rolling.yaml
+kubectl delete -f k6-job-rolling.yaml
+
+# Deploy blue
+kubectl apply -f app-blue.yaml
+kubectl apply -f service-selector.yaml
+ kubectl logs -f job/k6-bluegreen-test 
+
+# Lance test sur blue
+kubectl apply -f k6-job-bluegreen.yaml
+
+# Switch vers green pendant le test
+kubectl patch service hospital-app --type=merge -p '{\"spec\":{\"selector\":{\"version\":\"green\"}}}'

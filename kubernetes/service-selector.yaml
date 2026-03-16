@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hospital-app
+spec:
+  selector:
+    app: hospital-app
+    version: blue   # ← change en "green" pour switcher
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
+  type: NodePort

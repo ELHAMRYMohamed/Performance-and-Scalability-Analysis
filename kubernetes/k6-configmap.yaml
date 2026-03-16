@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-script
+data:
+  script.js: |
+    import http from 'k6/http';
+    import { check, sleep } from 'k6';
+    import { Trend, Rate } from 'k6/metrics';
+
+    // métriques personnalisées
+    const response_time = new Trend('response_time');
+    const error_rate = new Rate('errors');
+
+    export const options = {
+      stages: [
+        { duration: '30s', target: 10 },
+        { duration: '1m',  target: 50 },
+        { duration: '30s', target: 100 },
+        { duration: '30s', target: 0 },
+      ],
+      thresholds: {
+        http_req_duration: ['p(95)<2000'],
+        http_req_failed: ['rate<0.01'],
+      },
+    };
+
+    export default function () {
+
+      // Page principale
+      const res1 = http.get('http://hospital-app:8080/Hospital-Management-System/');
+
+      response_time.add(res1.timings.duration);
+      error_rate.add(res1.status !== 200);
+
+      check(res1, {
+        'status 200': (r) => r.status === 200,
+        'temps < 2s': (r) => r.timings.duration < 2000,
+      });
+
+      sleep(1);
+
+      // Login utilisateur
+      const payload = JSON.stringify({
+        email: 'test@test.com',
+        password: 'test'
+      });
+
+      const params = {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      };
+
+      const res2 = http.post(
+        'http://hospital-app:8080/Hospital-Management-System/userlogin',
+        payload,
+        params
+      );
+
+      response_time.add(res2.timings.duration);
+      error_rate.add(res2.status !== 200);
+
+      check(res2, {
+        'login responded': (r) => r.status !== 0,
+      });
+
+      sleep(1);
+    }
